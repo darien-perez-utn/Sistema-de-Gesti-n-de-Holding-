@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asesor - CyberVision Holding</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/dashboard.css}">
+</head>
+
+<body class="admin-body">
+    <!-- Sidebar Asesor -->
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <div class="company-brand">
+                <i class="fas fa-satellite-dish brand-icon"></i>
+                <div class="brand-text">
+                    <h3>CyberVision</h3>
+                    <span>Panel Asesor</span>
+                </div>
+            </div>
+        </div>
+
+        <ul class="sidebar-nav">
+            <li class="nav-item">
+                <a th:href="@{/asesor/dashboard}" class="nav-link active">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Mi Dashboard</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a th:href="@{/asesor/mis-asesorias}" class="nav-link">
+                    <i class="fas fa-handshake"></i>
+                    <span>Mis Asesorías</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a th:href="@{/asesor/empresas}" class="nav-link">
+                    <i class="fas fa-building"></i>
+                    <span>Empresas Asesoradas</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a th:href="@{/asesor/areas}" class="nav-link">
+                    <i class="fas fa-layer-group"></i>
+                    <span>Áreas de Expertise</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+                <div class="user-details">
+                    <strong th:text="${#authentication.name}">Asesor</strong>
+                    <small>Cuenta Asesor</small>
+                </div>
+            </div>
+            <form th:action="@{/logout}" method="post" class="d-inline">
+                <button type="submit" class="logout-btn border-0 bg-transparent">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Cerrar Sesión
+                </button>
+            </form>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="content-header">
+            <div class="header-left">
+                <button class="sidebar-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 id="contentTitle">Panel de Asesor</h1>
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <section class="content-grid" id="mainContent">
+            <!-- Dashboard Section -->
+            <section class="stats-section">
+                <div class="row g-4">
+                    <div class="col-xl-3 col-md-6">
+                        <div class="stat-card">
+                            <div class="stat-icon asesor">
+                                <i class="fas fa-handshake"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 th:text="${asignacionesCount != null ? asignacionesCount : 0}">0</h3>
+                                <p>Asesorías Activas</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="stat-card">
+                            <div class="stat-icon empresa">
+                                <i class="fas fa-building"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 th:text="${empresasCount != null ? empresasCount : 0}">0</h3>
+                                <p>Empresas Asesoradas</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="stat-card">
+                            <div class="stat-icon vendedor">
+                                <i class="fas fa-layer-group"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 th:text="${areasCount != null ? areasCount : 0}">0</h3>
+                                <p>Áreas de Expertise</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="stat-card">
+                            <div class="stat-icon facturacion">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>0h</h3>
+                                <p>Horas Asesoradas</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Asesorías Recientes y Próximas Reuniones -->
+            <div class="row mt-4">
+                <div class="col-lg-6">
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h4><i class="fas fa-handshake me-2"></i>Asesorías Recientes</h4>
+                            <a th:href="@{/asesor/mis-asesorias}" class="btn-link">Ver Todas</a>
+                        </div>
+                        <div class="card-body">
+                            <div th:if="${asignaciones != null && !#lists.isEmpty(asignaciones)}">
+                                <div class="table-responsive">
+                                    <table class="table">
+                                        <thead>
+                                            <tr>
+                                                <th>Empresa</th>
+                                                <th>Área</th>
+                                                <th>Fecha Inicio</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr th:each="asignacion : ${asignaciones}">
+                                                <td>Empresa</td>
+                                                <td>Área</td>
+                                                <td th:text="${asignacion.fechaInicio}">2023-01-01</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div th:if="${asignaciones == null || #lists.isEmpty(asignaciones)}" class="empty-state">
+                                <i class="fas fa-handshake"></i>
+                                <p>No hay asesorías recientes</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Próximas Reuniones -->
+                <div class="col-lg-6">
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h4><i class="fas fa-calendar me-2"></i>Próximas Reuniones</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="empty-state">
+                                <i class="fas fa-calendar"></i>
+                                <p>No hay reuniones programadas</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
