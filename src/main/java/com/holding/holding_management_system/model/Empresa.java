@@ -11,7 +11,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-
 @Entity
 public class Empresa {
 
@@ -27,27 +26,23 @@ public class Empresa {
     private LocalDate fechaEntrada;
 
     @NotNull(message = "La facturación anual es obligatoria")
-    @Positive(message = "La facturación anual debe ser un número positivo")
+    @PositiveOrZero(message = "La facturación anual debe ser un número positivo")
     private Double facturacionAnual;
 
     @NotNull(message = "El número de vendedores es obligatorio")
     @PositiveOrZero(message = "El número de vendedores debe ser mayor o igual a 0")
     private Integer numeroVendedores;
 
-    @ManyToOne(optional = false) // Relación con Pais, no permite nulos
-    @JoinColumn(name = "pais_id", nullable = false)
+    @ManyToOne(fetch = FetchType.EAGER, optional = true)
+    @JoinColumn(name = "pais_id", nullable = true)
     private Pais sede;
 
-    //Relacion entre Empresa y area
+    // Relacion entre Empresa y area
     @ManyToMany
-    @JoinTable(
-        name = "empresa_area",
-        joinColumns = @JoinColumn(name = "empresa_id"),
-        inverseJoinColumns = @JoinColumn(name = "area_id")
-    )
+    @JoinTable(name = "empresa_area", joinColumns = @JoinColumn(name = "empresa_id"), inverseJoinColumns = @JoinColumn(name = "area_id"))
     private List<Area> areas = new ArrayList<>();
 
-    //Relacion entre empresa y vendedor
+    // Relacion entre empresa y vendedor
     @OneToMany(mappedBy = "empresa", cascade = CascadeType.ALL)
     private List<Vendedor> vendedores = new ArrayList<>();
 
@@ -95,16 +90,17 @@ public class Empresa {
     public Pais getSede() {
         return sede;
     }
-    public List<Vendedor> getVendedores() {
-        return vendedores;
-    }
-    
-    public void setVendedores(List<Vendedor> vendedores) {
-        this.vendedores = vendedores;
-    }
 
     public void setSede(Pais sede) {
         this.sede = sede;
+    }
+
+    public List<Vendedor> getVendedores() {
+        return vendedores;
+    }
+
+    public void setVendedores(List<Vendedor> vendedores) {
+        this.vendedores = vendedores;
     }
 
     public List<Area> getAreas() {

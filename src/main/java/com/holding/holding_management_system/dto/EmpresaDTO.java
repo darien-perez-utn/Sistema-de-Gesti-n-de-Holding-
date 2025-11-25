@@ -12,7 +12,7 @@ public class EmpresaDTO {
     private List<String> areas; // Lista de nombres de áreas
     private List<String> vendedores; // Lista de nombres de vendedores
     private LocalDate fechaEntrada;
-    private Long sedePaisId;
+    // private Long sedePaisId; // Removed
 
     // Constructor sin argumentos (necesario para Jackson)
     public EmpresaDTO() {
@@ -28,7 +28,8 @@ public class EmpresaDTO {
     }
 
     // Constructor completo con todos los campos
-    public EmpresaDTO(Long id, String nombre, Double facturacionAnual, Integer numeroVendedores, Long paisId, List<String> areas, List<String> vendedores, LocalDate fechaEntrada) {
+    public EmpresaDTO(Long id, String nombre, Double facturacionAnual, Integer numeroVendedores, Long paisId,
+            List<String> areas, List<String> vendedores, LocalDate fechaEntrada) {
         this.id = id;
         this.nombre = nombre;
         this.facturacionAnual = facturacionAnual;
@@ -55,14 +56,8 @@ public class EmpresaDTO {
     public void setNombre(String nombre) {
         this.nombre = nombre;
     }
-    
-    public Long getSedePaisId() {
-        return sedePaisId;
-    }
 
-    public void setSedePaisId(Long sedePaisId) {
-        this.sedePaisId = sedePaisId;
-    }
+    // Removed sedePaisId to avoid confusion with paisId
 
     public Double getFacturacionAnual() {
         return facturacionAnual;
@@ -103,6 +98,7 @@ public class EmpresaDTO {
     public void setVendedores(List<String> vendedores) {
         this.vendedores = vendedores;
     }
+
     public LocalDate getFechaEntrada() {
         return fechaEntrada;
     }

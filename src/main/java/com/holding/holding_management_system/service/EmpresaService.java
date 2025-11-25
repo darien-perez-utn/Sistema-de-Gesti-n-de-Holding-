@@ -12,6 +12,7 @@ import com.holding.holding_management_system.repository.EmpresaRepository;
 import com.holding.holding_management_system.repository.PaisRepository;
 
 import java.util.stream.Collectors;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -21,41 +22,37 @@ public class EmpresaService {
 
     private final EmpresaRepository empresaRepository;
     private final PaisRepository paisRepository;
-    private final AreaRepository areaRepository; // Inyección del repositorio de áreas
+    private final AreaRepository areaRepository;
 
-    public EmpresaService(EmpresaRepository empresaRepository, PaisRepository paisRepository, AreaRepository areaRepository) {
+    public EmpresaService(EmpresaRepository empresaRepository, PaisRepository paisRepository,
+            AreaRepository areaRepository) {
         this.empresaRepository = empresaRepository;
         this.paisRepository = paisRepository;
-        this.areaRepository = areaRepository; // Inicialización del repositorio de áreas
+        this.areaRepository = areaRepository;
     }
 
     public void asignarAreas(Long empresaId, List<Long> areaIds) {
         Empresa empresa = empresaRepository.findById(empresaId)
                 .orElseThrow(() -> new RuntimeException("Empresa no encontrada con ID: " + empresaId));
-    
+
         List<Area> areas = areaRepository.findAllById(areaIds);
-    
+
         empresa.getAreas().addAll(areas);
         empresaRepository.save(empresa);
     }
 
-    // Método para obtener las áreas de una empresa
     public List<AreaDTO> obtenerAreasDeEmpresa(Long id) {
-        // Verifica si la empresa existe
         Empresa empresa = empresaRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Empresa no encontrada con ID: " + id));
 
-        // Obtiene la lista de áreas asociadas a la empresa
         List<Area> areas = empresa.getAreas();
 
-        // Convierte la lista de entidades Area a DTOs
         return areas.stream()
-                .map(this::convertToDTO)
+                .map(this::convertAreaToDTO)
                 .collect(Collectors.toList());
     }
 
-    // Método para convertir una entidad Area a un DTO
-    private AreaDTO convertToDTO(Area area) {
+    private AreaDTO convertAreaToDTO(Area area) {
         AreaDTO areaDTO = new AreaDTO();
         areaDTO.setId(area.getId());
         areaDTO.setNombre(area.getNombre());
@@ -63,83 +60,78 @@ public class EmpresaService {
         return areaDTO;
     }
 
-    // Método para obtener los vendedores de una empresa
     public List<VendedorDTO> obtenerVendedoresDeEmpresa(Long id) {
-        // Verifica si la empresa existe
         Empresa empresa = empresaRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Empresa no encontrada con ID: " + id));
 
-        // Obtiene la lista de vendedores asociados a la empresa
         List<Vendedor> vendedores = empresa.getVendedores();
 
-        // Convierte la lista de entidades Vendedor a DTOs
         return vendedores.stream()
-                .map(this::convertToDTO)
+                .map(this::convertVendedorToDTO)
                 .collect(Collectors.toList());
     }
 
-    // Método para convertir una entidad Vendedor a un DTO
-    private VendedorDTO convertToDTO(Vendedor vendedor) {
+    private VendedorDTO convertVendedorToDTO(Vendedor vendedor) {
         VendedorDTO vendedorDTO = new VendedorDTO();
         vendedorDTO.setId(vendedor.getId());
         vendedorDTO.setCodigo(vendedor.getCodigo());
         vendedorDTO.setNombre(vendedor.getNombre());
         vendedorDTO.setDireccion(vendedor.getDireccion());
-        vendedorDTO.setFechaCaptacion(vendedor.getFechaCaptacion());
-        vendedorDTO.setEmpresaId(vendedor.getEmpresa().getId());
         return vendedorDTO;
     }
 
-    // Método para eliminar una empresa
-    public void eliminarEmpresa(Long id) {
-        // Verifica si la empresa existe
-        Empresa empresa = empresaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Empresa no encontrada con ID: " + id));
-
-        // Elimina la empresa
-        empresaRepository.delete(empresa);
-    }
-    // Método para actualizar una empresa
-    public EmpresaDTO actualizarEmpresa(Long id, EmpresaDTO empresaDTO) {
-        // Verifica si la empresa existe
-        Empresa empresa = empresaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Empresa no encontrada con ID: " + id));
-
-        // Actualiza los datos de la empresa
-        empresa.setNombre(empresaDTO.getNombre());
-        empresa.setFechaEntrada(empresaDTO.getFechaEntrada());
-        empresa.setFacturacionAnual(empresaDTO.getFacturacionAnual());
-        empresa.setNumeroVendedores(empresaDTO.getNumeroVendedores());
-
-        // Si se proporciona un nuevo ID de país, verifica que el país exista
-        if (empresaDTO.getSedePaisId() != null) {
-            Pais pais = paisRepository.findById(empresaDTO.getSedePaisId())
-                    .orElseThrow(() -> new RuntimeException("País no encontrado con ID: " + empresaDTO.getSedePaisId()));
-            empresa.setSede(pais); // Cambiado de setSedePais a setSede
-        }
-
-        // Guarda los cambios en la base de datos
-        Empresa empresaActualizada = empresaRepository.save(empresa);
-
-        // Convierte la entidad actualizada a DTO y la devuelve
-        return convertToDTO(empresaActualizada);
-    }
-
-    public List<EmpresaDTO> obtenerTodas() {
-        List<Empresa> empresas = empresaRepository.findAll();
-        return empresas.stream()
-                .map(this::convertToDTO)
-                .collect(Collectors.toList());
-    }
-    public EmpresaDTO obtenerPorId(Long id) {
-        Empresa empresa = empresaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Empresa no encontrada con ID: " + id));
-        return convertToDTO(empresa);
-    }  
     public EmpresaDTO guardar(EmpresaDTO empresaDTO) {
         Empresa empresa = convertToEntity(empresaDTO);
         Empresa nuevaEmpresa = empresaRepository.save(empresa);
         return convertToDTO(nuevaEmpresa);
+    }
+
+    public EmpresaDTO actualizarEmpresa(Long id, EmpresaDTO empresaDTO) {
+        Empresa empresa = empresaRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Empresa no encontrada con ID: " + id));
+
+        empresa.setNombre(empresaDTO.getNombre());
+        empresa.setFacturacionAnual(empresaDTO.getFacturacionAnual());
+        empresa.setNumeroVendedores(empresaDTO.getNumeroVendedores());
+        empresa.setFechaEntrada(empresaDTO.getFechaEntrada());
+
+        if (empresaDTO.getPais() != null) {
+            Pais pais = paisRepository.findById(empresaDTO.getPais())
+                    .orElseThrow(() -> new RuntimeException("País no encontrado con ID: " + empresaDTO.getPais()));
+            empresa.setSede(pais);
+        }
+
+        Empresa empresaActualizada = empresaRepository.save(empresa);
+        return convertToDTO(empresaActualizada);
+    }
+
+    public void eliminarEmpresa(Long id) {
+        if (!empresaRepository.existsById(id)) {
+            throw new RuntimeException("Empresa no encontrada con ID: " + id);
+        }
+        empresaRepository.deleteById(id);
+    }
+
+    public List<EmpresaDTO> obtenerTodas() {
+        List<Empresa> empresas = empresaRepository.findAll();
+        List<EmpresaDTO> empresaDTOs = new ArrayList<>();
+
+        for (Empresa empresa : empresas) {
+            try {
+                empresaDTOs.add(convertToDTO(empresa));
+            } catch (Exception e) {
+                System.err.println("Error converting empresa with ID " + empresa.getId() + ": " + e.getMessage());
+                e.printStackTrace();
+            }
+        }
+
+        return empresaDTOs;
+    }
+
+    public EmpresaDTO obtenerPorId(Long id) {
+        Empresa empresa = empresaRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Empresa no encontrada con ID: " + id));
+        return convertToDTO(empresa);
     }
 
     private Empresa convertToEntity(EmpresaDTO empresaDTO) {
@@ -151,10 +143,9 @@ public class EmpresaService {
 
         if (empresaDTO.getPais() != null) {
             Pais pais = paisRepository.findById(empresaDTO.getPais())
-                .orElseThrow(() -> new RuntimeException("País no encontrado con ID: " + empresaDTO.getPais()));
+                    .orElseThrow(() -> new RuntimeException("País no encontrado con ID: " + empresaDTO.getPais()));
             empresa.setSede(pais);
         }
-        // Aquí puedes mapear áreas y vendedores si están relacionados
         return empresa;
     }
 
@@ -166,7 +157,6 @@ public class EmpresaService {
         empresaDTO.setNumeroVendedores(empresa.getNumeroVendedores());
         empresaDTO.setFechaEntrada(empresa.getFechaEntrada());
         empresaDTO.setPais(empresa.getSede() != null ? empresa.getSede().getId() : null);
-        // Aquí puedes mapear áreas y vendedores si están relacionados
         return empresaDTO;
     }
 }

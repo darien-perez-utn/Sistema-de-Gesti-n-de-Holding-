@@ -6,10 +6,13 @@ import com.holding.holding_management_system.model.Asesor;
 import com.holding.holding_management_system.model.Area;
 import com.holding.holding_management_system.model.Asignacion;
 import com.holding.holding_management_system.model.Empresa;
+import com.holding.holding_management_system.model.Usuario;
 import com.holding.holding_management_system.repository.AsesorRepository;
 import com.holding.holding_management_system.repository.AreaRepository;
 import com.holding.holding_management_system.repository.AsignacionRepository;
 import com.holding.holding_management_system.repository.EmpresaRepository;
+import com.holding.holding_management_system.repository.UsuarioRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -22,13 +25,21 @@ public class AsesorService {
     private final AreaRepository areaRepository;
     private final EmpresaRepository empresaRepository;
     private final AsignacionRepository asignacionRepository; // Inyección del repositorio AsignacionRepository
-    
-    public AsesorService(AsesorRepository asesorRepository, AreaRepository areaRepository,
-                        EmpresaRepository empresaRepository, AsignacionRepository asignacionRepository) {
+    private final UsuarioRepository usuarioRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    public AsesorService(AsesorRepository asesorRepository,
+            AreaRepository areaRepository,
+            EmpresaRepository empresaRepository,
+            AsignacionRepository asignacionRepository,
+            UsuarioRepository usuarioRepository,
+            PasswordEncoder passwordEncoder) {
         this.asesorRepository = asesorRepository;
         this.areaRepository = areaRepository;
         this.empresaRepository = empresaRepository;
         this.asignacionRepository = asignacionRepository; // Inicialización del repositorio
+        this.usuarioRepository = usuarioRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     // Obtener todos los asesores
@@ -49,9 +60,13 @@ public class AsesorService {
         if (asesorDTO.getCodigo() == null || asesorDTO.getCodigo().isEmpty()) {
             throw new RuntimeException("El código del asesor es obligatorio");
         }
-    
+
         Asesor asesor = convertToEntity(asesorDTO);
         Asesor nuevoAsesor = asesorRepository.save(asesor);
+
+        // Crear usuario para login (username y password = codigo del asesor)
+        crearUsuarioParaAsesor(nuevoAsesor);
+
         return convertToDTO(nuevoAsesor);
     }
 
@@ -98,9 +113,11 @@ public class AsesorService {
                 asesor.getNombre(),
                 asesor.getDireccion(),
                 asesor.getTitulacion(),
-                asesor.getAreas() != null ? asesor.getAreas().stream().map(Area::getId).collect(Collectors.toList()) : null,
-                asesor.getEmpresas() != null ? asesor.getEmpresas().stream().map(Empresa::getId).collect(Collectors.toList()) : null
-        );
+                asesor.getAreas() != null ? asesor.getAreas().stream().map(Area::getId).collect(Collectors.toList())
+                        : null,
+                asesor.getEmpresas() != null
+                        ? asesor.getEmpresas().stream().map(Empresa::getId).collect(Collectors.toList())
+                        : null);
     }
 
     // Convertir de DTO a entidad
@@ -129,6 +146,7 @@ public class AsesorService {
 
         return asesor;
     }
+
     // Método para asignar un asesor a una empresa y un área
     public void asignarAEmpresaYArea(Long asesorId, AsignacionDTO asignacionDTO) {
         // Verifica si el asesor existe
@@ -137,7 +155,8 @@ public class AsesorService {
 
         // Verifica si la empresa existe
         Empresa empresa = empresaRepository.findById(asignacionDTO.getEmpresaId())
-                .orElseThrow(() -> new RuntimeException("Empresa no encontrada con ID: " + asignacionDTO.getEmpresaId()));
+                .orElseThrow(
+                        () -> new RuntimeException("Empresa no encontrada con ID: " + asignacionDTO.getEmpresaId()));
 
         // Verifica si el área existe
         Area area = areaRepository.findById(asignacionDTO.getAreaId())
@@ -152,5 +171,23 @@ public class AsesorService {
 
         // Guarda la asignación
         asignacionRepository.save(asignacion);
+    }
+
+    /**
+     * Crea un usuario en la tabla Usuario para que el asesor pueda hacer login.
+     * Username y password inicial = codigo del asesor (hasheado con BCrypt)
+     */
+    private void crearUsuarioParaAsesor(Asesor asesor) {
+        // Verificar si ya existe un usuario con ese username
+        if (usuarioRepository.findByUsername(asesor.getCodigo()).isPresent()) {
+            // Ya existe, no crear duplicado
+            return;
+        }
+
+        Usuario usuario = new Usuario();
+        usuario.setUsername(asesor.getCodigo());
+        usuario.setPassword(passwordEncoder.encode(asesor.getCodigo())); // Password = codigo (hasheado)
+        usuario.setRol(Usuario.Rol.ASESOR);
+        usuarioRepository.save(usuario);
     }
 }

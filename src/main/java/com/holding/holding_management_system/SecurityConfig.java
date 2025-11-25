@@ -24,27 +24,29 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(csrf -> csrf.disable()) // Deshabilitar CSRF temporalmente para desarrollo
+                .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/css/**", "/js/**", "/images/**", "/webjars/**").permitAll() // Recursos
-                                                                                                       // estáticos
-                        .requestMatchers("/auth/login", "/error", "/hash-password", "/generate-hashes").permitAll() // Login
-                                                                                                                    // público
-                                                                                                                    // y
-                                                                                                                    // generadores
+                        .requestMatchers("/css/**", "/js/**", "/images/**", "/webjars/**").permitAll()
+                        .requestMatchers("/auth/login", "/error").permitAll()
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/vendedor/**").hasAnyRole("VENDEDOR", "ADMIN")
                         .requestMatchers("/asesor/**").hasAnyRole("ASESOR", "ADMIN")
                         .anyRequest().authenticated())
                 .formLogin(form -> form
-                        .loginPage("/auth/login") // URL del formulario de login
-                        .loginProcessingUrl("/auth/login-process") // URL donde se hace el POST
-                        .defaultSuccessUrl("/home", true) // Redirigir a home tras login exitoso
+                        .loginPage("/auth/login")
+                        .loginProcessingUrl("/auth/login-process")
+                        .defaultSuccessUrl("/home", true)
                         .permitAll())
                 .logout(logout -> logout
                         .logoutUrl("/logout")
                         .logoutSuccessUrl("/auth/login?logout")
-                        .permitAll());
+                        .invalidateHttpSession(true)
+                        .deleteCookies("JSESSIONID")
+                        .clearAuthentication(true)
+                        .permitAll())
+                .headers(headers -> headers
+                        .cacheControl(cache -> cache.disable())
+                        .frameOptions(frame -> frame.deny()));
 
         return http.build();
     }

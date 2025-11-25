@@ -43,9 +43,21 @@ public class AdminController {
         return "admin/empresa-form";
     }
 
+    @GetMapping("/empresa/edit/{id}")
+    public String editEmpresaForm(@PathVariable Long id, Model model) {
+        EmpresaDTO empresa = empresaService.obtenerPorId(id);
+        model.addAttribute("empresa", empresa);
+        model.addAttribute("paises", paisService.obtenerTodos());
+        return "admin/empresa-form";
+    }
+
     @PostMapping("/empresa/save")
     public String saveEmpresa(@ModelAttribute("empresa") EmpresaDTO empresaDTO) {
-        empresaService.guardar(empresaDTO);
+        if (empresaDTO.getId() != null) {
+            empresaService.actualizarEmpresa(empresaDTO.getId(), empresaDTO);
+        } else {
+            empresaService.guardar(empresaDTO);
+        }
         return "redirect:/admin/empresas";
     }
 
@@ -71,10 +83,23 @@ public class AdminController {
         return "admin/vendedor-form";
     }
 
+    @GetMapping("/vendedor/edit/{id}")
+    public String editVendedorForm(@PathVariable Long id, Model model) {
+        com.holding.holding_management_system.dto.VendedorDTO vendedor = vendedorService.obtenerPorId(id);
+        model.addAttribute("vendedor", vendedor);
+        model.addAttribute("empresas", empresaService.obtenerTodas());
+        model.addAttribute("captadores", vendedorService.obtenerTodos());
+        return "admin/vendedor-form";
+    }
+
     @PostMapping("/vendedor/save")
     public String saveVendedor(
             @ModelAttribute("vendedor") com.holding.holding_management_system.dto.VendedorDTO vendedorDTO) {
-        vendedorService.guardar(vendedorDTO);
+        if (vendedorDTO.getId() != null) {
+            vendedorService.actualizarVendedor(vendedorDTO.getId(), vendedorDTO);
+        } else {
+            vendedorService.guardar(vendedorDTO);
+        }
         return "redirect:/admin/vendedores";
     }
 
@@ -100,9 +125,22 @@ public class AdminController {
         return "admin/asesor-form";
     }
 
+    @GetMapping("/asesor/edit/{id}")
+    public String editAsesorForm(@PathVariable Long id, Model model) {
+        com.holding.holding_management_system.dto.AsesorDTO asesor = asesorService.obtenerPorId(id);
+        model.addAttribute("asesor", asesor);
+        model.addAttribute("empresas", empresaService.obtenerTodas());
+        model.addAttribute("areas", areaService.obtenerTodas());
+        return "admin/asesor-form";
+    }
+
     @PostMapping("/asesor/save")
     public String saveAsesor(@ModelAttribute("asesor") com.holding.holding_management_system.dto.AsesorDTO asesorDTO) {
-        asesorService.guardar(asesorDTO);
+        if (asesorDTO.getId() != null) {
+            asesorService.actualizar(asesorDTO.getId(), asesorDTO);
+        } else {
+            asesorService.guardar(asesorDTO);
+        }
         return "redirect:/admin/asesores";
     }
 

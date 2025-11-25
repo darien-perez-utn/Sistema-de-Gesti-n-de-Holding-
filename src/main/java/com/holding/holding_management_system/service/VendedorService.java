@@ -3,8 +3,11 @@ package com.holding.holding_management_system.service;
 import com.holding.holding_management_system.dto.VendedorDTO;
 import com.holding.holding_management_system.model.Empresa;
 import com.holding.holding_management_system.model.Vendedor;
+import com.holding.holding_management_system.model.Usuario;
 import com.holding.holding_management_system.repository.EmpresaRepository;
 import com.holding.holding_management_system.repository.VendedorRepository;
+import com.holding.holding_management_system.repository.UsuarioRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.stream.Collectors;
 import java.util.List;
@@ -17,11 +20,18 @@ public class VendedorService {
 
     private final VendedorRepository vendedorRepository;
     private final EmpresaRepository empresaRepository;
+    private final UsuarioRepository usuarioRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    // Constructor que inicializa ambos repositorios
-    public VendedorService(VendedorRepository vendedorRepository, EmpresaRepository empresaRepository) {
+    // Constructor que inicializa los repositorios y el encoder
+    public VendedorService(VendedorRepository vendedorRepository,
+            EmpresaRepository empresaRepository,
+            UsuarioRepository usuarioRepository,
+            PasswordEncoder passwordEncoder) {
         this.vendedorRepository = vendedorRepository;
         this.empresaRepository = empresaRepository;
+        this.usuarioRepository = usuarioRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     // Método para eliminar un vendedor
@@ -100,6 +110,9 @@ public class VendedorService {
         // Guarda el vendedor
         Vendedor nuevoVendedor = vendedorRepository.save(vendedor);
 
+        // Crear usuario para login (username y password = codigo del vendedor)
+        crearUsuarioParaVendedor(nuevoVendedor);
+
         // Convierte la entidad guardada a DTO
         return convertToDTO(nuevoVendedor);
     }
@@ -173,5 +186,23 @@ public class VendedorService {
         vendedorDTO.setEmpresaId(vendedor.getEmpresa().getId());
         vendedorDTO.setCaptadorId(vendedor.getCaptador() != null ? vendedor.getCaptador().getId() : null);
         return vendedorDTO;
+    }
+
+    /**
+     * Crea un usuario en la tabla Usuario para que el vendedor pueda hacer login.
+     * Username y password inicial = codigo del vendedor (hasheado con BCrypt)
+     */
+    private void crearUsuarioParaVendedor(Vendedor vendedor) {
+        // Verificar si ya existe un usuario con ese username
+        if (usuarioRepository.findByUsername(vendedor.getCodigo()).isPresent()) {
+            // Ya existe, no crear duplicado
+            return;
+        }
+
+        Usuario usuario = new Usuario();
+        usuario.setUsername(vendedor.getCodigo());
+        usuario.setPassword(passwordEncoder.encode(vendedor.getCodigo())); // Password = codigo (hasheado)
+        usuario.setRol(Usuario.Rol.VENDEDOR);
+        usuarioRepository.save(usuario);
     }
 }
