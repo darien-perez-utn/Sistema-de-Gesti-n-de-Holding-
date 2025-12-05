@@ -4,9 +4,11 @@ import com.holding.holding_management_system.dto.VendedorDTO;
 import com.holding.holding_management_system.model.Empresa;
 import com.holding.holding_management_system.model.Vendedor;
 import com.holding.holding_management_system.model.Usuario;
+import com.holding.holding_management_system.model.Rol;
 import com.holding.holding_management_system.repository.EmpresaRepository;
 import com.holding.holding_management_system.repository.VendedorRepository;
 import com.holding.holding_management_system.repository.UsuarioRepository;
+import com.holding.holding_management_system.repository.RolRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.stream.Collectors;
@@ -21,16 +23,19 @@ public class VendedorService {
     private final VendedorRepository vendedorRepository;
     private final EmpresaRepository empresaRepository;
     private final UsuarioRepository usuarioRepository;
+    private final RolRepository rolRepository;
     private final PasswordEncoder passwordEncoder;
 
     // Constructor que inicializa los repositorios y el encoder
     public VendedorService(VendedorRepository vendedorRepository,
             EmpresaRepository empresaRepository,
             UsuarioRepository usuarioRepository,
+            RolRepository rolRepository,
             PasswordEncoder passwordEncoder) {
         this.vendedorRepository = vendedorRepository;
         this.empresaRepository = empresaRepository;
         this.usuarioRepository = usuarioRepository;
+        this.rolRepository = rolRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -199,10 +204,14 @@ public class VendedorService {
             return;
         }
 
+        // Buscar el rol VENDEDOR en la base de datos
+        Rol rolVendedor = rolRepository.findByNombre("ROLE_VENDEDOR")
+                .orElseThrow(() -> new RuntimeException("Rol VENDEDOR no encontrado. Asegúrate de que los roles estén inicializados."));
+
         Usuario usuario = new Usuario();
         usuario.setUsername(vendedor.getCodigo());
         usuario.setPassword(passwordEncoder.encode(vendedor.getCodigo())); // Password = codigo (hasheado)
-        usuario.setRol(Usuario.Rol.VENDEDOR);
+        usuario.agregarRol(rolVendedor); // Usar método que gestiona la relación bidireccional
         usuarioRepository.save(usuario);
     }
 }

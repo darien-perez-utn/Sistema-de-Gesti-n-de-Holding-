@@ -10,11 +10,17 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import java.time.LocalDate;
 import java.util.Arrays;
 
+/**
+ * Inicializador de datos para el sistema.
+ * Crea roles, permisos, usuarios de prueba y datos iniciales.
+ */
 @Configuration
 public class DataInitializer {
 
     @Bean
     CommandLineRunner initDatabase(
+            RolRepository rolRepository,
+            PermisoRepository permisoRepository,
             UsuarioRepository usuarioRepository,
             PaisRepository paisRepository,
             AreaRepository areaRepository,
@@ -25,32 +31,126 @@ public class DataInitializer {
 
         return args -> {
             // ========================================
-            // 1. USUARIOS
+            // 1. PERMISOS
+            // ========================================
+            if (permisoRepository.count() == 0) {
+                // Permisos de Vendedor
+                Permiso verVendedores = new Permiso("VER_VENDEDORES", "Visualizar vendedores", "VENDEDOR");
+                Permiso crearVendedor = new Permiso("CREAR_VENDEDOR", "Crear nuevo vendedor", "VENDEDOR");
+                Permiso editarVendedor = new Permiso("EDITAR_VENDEDOR", "Editar vendedor existente", "VENDEDOR");
+                Permiso eliminarVendedor = new Permiso("ELIMINAR_VENDEDOR", "Eliminar vendedor", "VENDEDOR");
+                
+                // Permisos de Asesor
+                Permiso verAsesores = new Permiso("VER_ASESORES", "Visualizar asesores", "ASESOR");
+                Permiso crearAsesor = new Permiso("CREAR_ASESOR", "Crear nuevo asesor", "ASESOR");
+                Permiso editarAsesor = new Permiso("EDITAR_ASESOR", "Editar asesor existente", "ASESOR");
+                Permiso eliminarAsesor = new Permiso("ELIMINAR_ASESOR", "Eliminar asesor", "ASESOR");
+                
+                // Permisos de Empresa
+                Permiso verEmpresas = new Permiso("VER_EMPRESAS", "Visualizar empresas", "EMPRESA");
+                Permiso crearEmpresa = new Permiso("CREAR_EMPRESA", "Crear nueva empresa", "EMPRESA");
+                Permiso editarEmpresa = new Permiso("EDITAR_EMPRESA", "Editar empresa existente", "EMPRESA");
+                Permiso eliminarEmpresa = new Permiso("ELIMINAR_EMPRESA", "Eliminar empresa", "EMPRESA");
+                
+                // Permisos de País
+                Permiso verPaises = new Permiso("VER_PAISES", "Visualizar países", "PAIS");
+                Permiso crearPais = new Permiso("CREAR_PAIS", "Crear nuevo país", "PAIS");
+                Permiso editarPais = new Permiso("EDITAR_PAIS", "Editar país existente", "PAIS");
+                Permiso eliminarPais = new Permiso("ELIMINAR_PAIS", "Eliminar país", "PAIS");
+                
+                // Permisos de Área
+                Permiso verAreas = new Permiso("VER_AREAS", "Visualizar áreas", "AREA");
+                Permiso crearArea = new Permiso("CREAR_AREA", "Crear nueva área", "AREA");
+                Permiso editarArea = new Permiso("EDITAR_AREA", "Editar área existente", "AREA");
+                Permiso eliminarArea = new Permiso("ELIMINAR_AREA", "Eliminar área", "AREA");
+                
+                // Permisos de Reportes
+                Permiso verReportes = new Permiso("VER_REPORTES", "Visualizar reportes", "REPORTES");
+                Permiso generarReportes = new Permiso("GENERAR_REPORTES", "Generar reportes", "REPORTES");
+                
+                // Permisos de Usuario
+                Permiso verUsuarios = new Permiso("VER_USUARIOS", "Visualizar usuarios", "USUARIO");
+                Permiso crearUsuario = new Permiso("CREAR_USUARIO", "Crear nuevo usuario", "USUARIO");
+                Permiso editarUsuario = new Permiso("EDITAR_USUARIO", "Editar usuario existente", "USUARIO");
+                Permiso eliminarUsuario = new Permiso("ELIMINAR_USUARIO", "Eliminar usuario", "USUARIO");
+                Permiso gestionarRoles = new Permiso("GESTIONAR_ROLES", "Gestionar roles y permisos", "USUARIO");
+                
+                permisoRepository.saveAll(Arrays.asList(
+                    verVendedores, crearVendedor, editarVendedor, eliminarVendedor,
+                    verAsesores, crearAsesor, editarAsesor, eliminarAsesor,
+                    verEmpresas, crearEmpresa, editarEmpresa, eliminarEmpresa,
+                    verPaises, crearPais, editarPais, eliminarPais,
+                    verAreas, crearArea, editarArea, eliminarArea,
+                    verReportes, generarReportes,
+                    verUsuarios, crearUsuario, editarUsuario, eliminarUsuario, gestionarRoles
+                ));
+                
+                System.out.println("✅ Permisos iniciales creados");
+            }
+
+            // ========================================
+            // 2. ROLES
+            // ========================================
+            if (rolRepository.count() == 0) {
+                // Rol ADMIN - Acceso total
+                Rol rolAdmin = new Rol("ROLE_ADMIN", "Administrador del sistema con acceso completo");
+                permisoRepository.findAll().forEach(rolAdmin::agregarPermiso);
+                rolRepository.save(rolAdmin);
+                
+                // Rol VENDEDOR - Permisos limitados
+                Rol rolVendedor = new Rol("ROLE_VENDEDOR", "Vendedor con permisos básicos");
+                rolVendedor.agregarPermiso(permisoRepository.findByNombre("VER_VENDEDORES").get());
+                rolVendedor.agregarPermiso(permisoRepository.findByNombre("VER_EMPRESAS").get());
+                rolVendedor.agregarPermiso(permisoRepository.findByNombre("VER_REPORTES").get());
+                rolRepository.save(rolVendedor);
+                
+                // Rol ASESOR - Permisos intermedios
+                Rol rolAsesor = new Rol("ROLE_ASESOR", "Asesor con permisos de consulta y gestión limitada");
+                rolAsesor.agregarPermiso(permisoRepository.findByNombre("VER_VENDEDORES").get());
+                rolAsesor.agregarPermiso(permisoRepository.findByNombre("VER_ASESORES").get());
+                rolAsesor.agregarPermiso(permisoRepository.findByNombre("VER_EMPRESAS").get());
+                rolAsesor.agregarPermiso(permisoRepository.findByNombre("VER_AREAS").get());
+                rolAsesor.agregarPermiso(permisoRepository.findByNombre("VER_REPORTES").get());
+                rolAsesor.agregarPermiso(permisoRepository.findByNombre("GENERAR_REPORTES").get());
+                rolRepository.save(rolAsesor);
+                
+                System.out.println("✅ Roles iniciales creados");
+            }
+
+            // ========================================
+            // 3. USUARIOS
             // ========================================
             if (usuarioRepository.count() == 0) {
+                Rol rolAdmin = rolRepository.findByNombre("ROLE_ADMIN").orElseThrow();
+                Rol rolVendedor = rolRepository.findByNombre("ROLE_VENDEDOR").orElseThrow();
+                Rol rolAsesor = rolRepository.findByNombre("ROLE_ASESOR").orElseThrow();
+
                 Usuario admin = new Usuario();
                 admin.setUsername("admin");
                 admin.setPassword(passwordEncoder.encode("admin"));
-                admin.setRol(Usuario.Rol.ADMIN);
+                admin.setEmail("admin@holding.com");
+                admin.agregarRol(rolAdmin);
                 usuarioRepository.save(admin);
 
                 Usuario vendedor = new Usuario();
                 vendedor.setUsername("vendedor");
                 vendedor.setPassword(passwordEncoder.encode("vendedor"));
-                vendedor.setRol(Usuario.Rol.VENDEDOR);
+                vendedor.setEmail("vendedor@holding.com");
+                vendedor.agregarRol(rolVendedor);
                 usuarioRepository.save(vendedor);
 
                 Usuario asesor = new Usuario();
                 asesor.setUsername("asesor");
                 asesor.setPassword(passwordEncoder.encode("asesor"));
-                asesor.setRol(Usuario.Rol.ASESOR);
+                asesor.setEmail("asesor@holding.com");
+                asesor.agregarRol(rolAsesor);
                 usuarioRepository.save(asesor);
 
                 System.out.println("✅ Usuarios iniciales creados");
             }
 
             // ========================================
-            // 2. PAÍSES
+            // 4. PAÍSES
             // ========================================
             if (paisRepository.count() == 0) {
                 Pais argentina = new Pais();
@@ -78,7 +178,7 @@ public class DataInitializer {
             }
 
             // ========================================
-            // 3. ÁREAS
+            // 5. ÁREAS
             // ========================================
             if (areaRepository.count() == 0) {
                 Area tecnologia = new Area();
@@ -100,7 +200,7 @@ public class DataInitializer {
             }
 
             // ========================================
-            // 4. EMPRESAS
+            // 6. EMPRESAS
             // ========================================
             if (empresaRepository.count() == 0) {
                 Pais argentina = paisRepository.findAll().get(0);

@@ -39,10 +39,11 @@ public class Asesor {
     )
     private List<Empresa> empresas;
 
-    // Constructor vacío
+    
     public Asesor() {}
 
     // Getters y Setters
+    
     public Long getId() {
         return id;
     }

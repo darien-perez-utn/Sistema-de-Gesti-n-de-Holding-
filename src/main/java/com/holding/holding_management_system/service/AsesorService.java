@@ -7,11 +7,13 @@ import com.holding.holding_management_system.model.Area;
 import com.holding.holding_management_system.model.Asignacion;
 import com.holding.holding_management_system.model.Empresa;
 import com.holding.holding_management_system.model.Usuario;
+import com.holding.holding_management_system.model.Rol;
 import com.holding.holding_management_system.repository.AsesorRepository;
 import com.holding.holding_management_system.repository.AreaRepository;
 import com.holding.holding_management_system.repository.AsignacionRepository;
 import com.holding.holding_management_system.repository.EmpresaRepository;
 import com.holding.holding_management_system.repository.UsuarioRepository;
+import com.holding.holding_management_system.repository.RolRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -26,6 +28,7 @@ public class AsesorService {
     private final EmpresaRepository empresaRepository;
     private final AsignacionRepository asignacionRepository; // Inyección del repositorio AsignacionRepository
     private final UsuarioRepository usuarioRepository;
+    private final RolRepository rolRepository;
     private final PasswordEncoder passwordEncoder;
 
     public AsesorService(AsesorRepository asesorRepository,
@@ -33,12 +36,14 @@ public class AsesorService {
             EmpresaRepository empresaRepository,
             AsignacionRepository asignacionRepository,
             UsuarioRepository usuarioRepository,
+            RolRepository rolRepository,
             PasswordEncoder passwordEncoder) {
         this.asesorRepository = asesorRepository;
         this.areaRepository = areaRepository;
         this.empresaRepository = empresaRepository;
-        this.asignacionRepository = asignacionRepository; // Inicialización del repositorio
+        this.asignacionRepository = asignacionRepository;
         this.usuarioRepository = usuarioRepository;
+        this.rolRepository = rolRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -184,10 +189,14 @@ public class AsesorService {
             return;
         }
 
+        // Buscar el rol ASESOR en la base de datos
+        Rol rolAsesor = rolRepository.findByNombre("ROLE_ASESOR")
+                .orElseThrow(() -> new RuntimeException("Rol ASESOR no encontrado. Asegúrate de que los roles estén inicializados."));
+
         Usuario usuario = new Usuario();
         usuario.setUsername(asesor.getCodigo());
         usuario.setPassword(passwordEncoder.encode(asesor.getCodigo())); // Password = codigo (hasheado)
-        usuario.setRol(Usuario.Rol.ASESOR);
+        usuario.agregarRol(rolAsesor); // Usar método que gestiona la relación bidireccional
         usuarioRepository.save(usuario);
     }
 }
